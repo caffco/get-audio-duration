@@ -7,7 +7,7 @@ vi.mock('music-metadata', () => ({
   parseBlob: vi.fn(),
   parseBuffer: vi.fn(),
   parseFile: vi.fn(),
-  TrackType: { audio: 0x02 },
+  TrackType: { audio: 0x02, video: 0x01 },
 }))
 
 const expectedAudioDurationThreshold = -1
@@ -119,6 +119,13 @@ describe.each`
       await expect(fn(input)).resolves.toBe(7.0)
     })
 
+    it('should propagate parser errors unchanged', async () => {
+      const error = new Error('Cannot parse audio')
+      vi.mocked(parser).mockRejectedValueOnce(error)
+
+      await expect(fn(input)).rejects.toBe(error)
+    })
+
     it('should reject when music-metadata finds no duration', async () => {
       vi.mocked(parser).mockResolvedValueOnce({
         format: { trackInfo: [] },
@@ -138,6 +145,127 @@ describe.each`
       for (const parser of parsers) {
         expect(parser).not.toHaveBeenCalled()
       }
+    },
+  )
+})
+
+it.each([
+  ['audio', 7],
+  ['video', 10],
+  ['container', 12],
+] as const)('selects the %s duration', async (durationSource, expected) => {
+  vi.mocked(parseFile).mockResolvedValueOnce({
+    format: {
+      duration: 20,
+      containerDuration: 12,
+      trackInfo: [
+        { type: 1, duration: 10 },
+        { type: 2, duration: 7 },
+        { type: 1, duration: 12 },
+      ],
+    },
+  } as never)
+  await expect(getDuration('file', { durationSource })).resolves.toBe(expected)
+})
+
+it.each(['audio', 'video', 'container'] as const)(
+  'uses the format duration when the %s duration is unavailable',
+  async (durationSource) => {
+    await expect(getDuration('file', { durationSource })).resolves.toBe(42)
+    vi.mocked(parseFile).mockResolvedValueOnce({
+      format: { trackInfo: [] },
+    } as never)
+    await expect(getDuration('file', { durationSource })).rejects.toThrow(
+      'No duration found!',
+    )
+  },
+)
+
+describe('duration selection edge cases', () => {
+  it.each([{}, { durationSource: undefined }])(
+    'defaults to the first audio track with options %j',
+    async (options) => {
+      vi.mocked(parseFile).mockResolvedValueOnce({
+        format: {
+          duration: 42,
+          containerDuration: 12,
+          trackInfo: [
+            { type: 1, duration: 10 },
+            { type: 2, duration: 7 },
+            { type: 2, duration: 9 },
+          ],
+        },
+      } as never)
+
+      await expect(getDuration('file', options)).resolves.toBe(7)
+    },
+  )
+
+  describe.each(['audio', 'video', 'container'] as const)(
+    '%s duration',
+    (durationSource) => {
+      it.each([0, 7])(
+        'returns a selected duration of %s without a format duration',
+        async (duration) => {
+          vi.mocked(parseFile).mockResolvedValueOnce({
+            format: {
+              containerDuration: duration,
+              trackInfo: [
+                { type: 1, duration },
+                { type: 2, duration },
+              ],
+            },
+          } as never)
+
+          await expect(getDuration('file', { durationSource })).resolves.toBe(
+            duration,
+          )
+        },
+      )
+
+      it('does not replace a selected zero with the format duration', async () => {
+        vi.mocked(parseFile).mockResolvedValueOnce({
+          format: {
+            duration: 42,
+            containerDuration: 0,
+            trackInfo: [
+              { type: 1, duration: 0 },
+              { type: 2, duration: 0 },
+            ],
+          },
+        } as never)
+
+        await expect(getDuration('file', { durationSource })).resolves.toBe(0)
+      })
+
+      it('accepts a zero format duration as a fallback', async () => {
+        vi.mocked(parseFile).mockResolvedValueOnce({
+          format: { duration: 0, trackInfo: [] },
+        } as never)
+
+        await expect(getDuration('file', { durationSource })).resolves.toBe(0)
+      })
+    },
+  )
+
+  it.each([
+    { durationSource: 'audio', type: 2, otherType: 1 },
+    { durationSource: 'video', type: 1, otherType: 2 },
+  ] as const)(
+    'falls back when the first $durationSource track has no duration',
+    async ({ durationSource, type, otherType }) => {
+      vi.mocked(parseFile).mockResolvedValueOnce({
+        format: {
+          duration: 42,
+          trackInfo: [
+            { type: otherType, duration: 10 },
+            { type },
+            { type, duration: 7 },
+          ],
+        },
+      } as never)
+
+      await expect(getDuration('file', { durationSource })).resolves.toBe(42)
     },
   )
 })
