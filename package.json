@@ -27,7 +27,7 @@
     "node": ">=22"
   },
   "dependencies": {
-    "music-metadata": "^12.7.0"
+    "music-metadata": "^13.0.3"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.1.3",
