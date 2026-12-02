@@ -1,3 +1,11 @@
+## **6.1.1**&emsp;<sub><sup>2026-12-02 ([8804ffa...669fbc0](https://github.com/caffco/get-audio-duration/compare/8804ffae686a407903a948e29f69d70237788869...669fbc0977482cad80a5c3df7afcfa85ff41672c?diff=split))</sup></sub>
+
+### Bug Fixes
+
+- drop wrong Dependabot key ([2b1994a](https://github.com/caffco/get-audio-duration/commit/2b1994ab3dea703beb194df17a95ca87940b3cf1))
+
+<br>
+
 ## **6.1.0**&emsp;<sub><sup>2026-12-02 ([1f514a1...8804ffa](https://github.com/caffco/get-audio-duration/compare/1f514a1b72c0fb6e5f2e9ef75bc9205ab2863a48...8804ffae686a407903a948e29f69d70237788869?diff=split))</sup></sub>
 
 ### Features
