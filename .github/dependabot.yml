@@ -9,8 +9,6 @@ updates:
       timezone: 'Europe/Madrid'
     assignees:
       - 'Sumolari'
-    reviewers:
-      - 'Sumolari'
     open-pull-requests-limit: 0
     commit-message:
       prefix: 'chore'
