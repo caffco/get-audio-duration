@@ -1,4 +1,5 @@
-import type { IAudioMetadata, IFormat, TrackType } from 'music-metadata'
+import type { IAudioMetadata, IFormat } from 'music-metadata'
+import { TrackType } from 'music-metadata'
 
 export type DurationSource = 'audio' | 'container' | 'video'
 
@@ -13,6 +14,12 @@ const getTrackDuration =
   (trackType: TrackType): DurationExtractor =>
   ({ trackInfo }) =>
     trackInfo.find(({ type }) => type === trackType)?.duration
+
+const getDurationBySource = {
+  audio: getTrackDuration(TrackType.audio),
+  container: ({ containerDuration }) => containerDuration,
+  video: getTrackDuration(TrackType.video),
+} as const satisfies Record<DurationSource, DurationExtractor>
 
 // Intrinsic getters accept cross-realm values without trusting toStringTag.
 const blobSize = Object.getOwnPropertyDescriptor(Blob.prototype, 'size')?.get
@@ -32,6 +39,29 @@ const isBlob = (input: unknown): input is Blob => {
 const isUint8Array = (input: unknown): input is Uint8Array =>
   typedArrayName?.call(input) === 'Uint8Array'
 
+export type GetAudioDurationInput = string | Blob | Uint8Array
+
+const getAudioMetadata = async (
+  input: GetAudioDurationInput,
+): Promise<IAudioMetadata> => {
+  if (typeof input === 'string') {
+    const { parseFile } = await import('music-metadata')
+    return await parseFile(input, { duration: true })
+  }
+
+  if (isUint8Array(input)) {
+    const { parseBuffer } = await import('music-metadata')
+    return await parseBuffer(input, undefined, { duration: true })
+  }
+
+  if (isBlob(input)) {
+    const { parseBlob } = await import('music-metadata')
+    return await parseBlob(input, { duration: true })
+  }
+
+  throw new TypeError('Expected a file path, Blob, File, or Uint8Array')
+}
+
 /**
  * Returns a promise that resolves with the duration of the given audio in
  * seconds.
@@ -43,38 +73,20 @@ const isUint8Array = (input: unknown): input is Uint8Array =>
  * the complete presentation (`container`), or the first video track (`video`).
  * Falls back to the format duration when the selected duration is unavailable.
  */
-const getAudioDurationInSeconds = async (
-  input: string | Blob | Uint8Array,
+export const getAudioDurationInSeconds = async (
+  input: GetAudioDurationInput,
   { durationSource = 'audio' }: GetAudioDurationOptions = {},
 ): Promise<number> => {
-  let metadata: IAudioMetadata
-  if (typeof input === 'string') {
-    const { parseFile } = await import('music-metadata')
-    metadata = await parseFile(input, { duration: true })
-  } else if (isUint8Array(input)) {
-    const { parseBuffer } = await import('music-metadata')
-    metadata = await parseBuffer(input, undefined, { duration: true })
-  } else if (isBlob(input)) {
-    const { parseBlob } = await import('music-metadata')
-    metadata = await parseBlob(input, { duration: true })
-  } else {
-    throw new TypeError('Expected a file path, Blob, File, or Uint8Array')
-  }
-
-  const { TrackType } = await import('music-metadata')
-
-  const { format } = metadata
-  const getDurationBySource = {
-    audio: getTrackDuration(TrackType.audio),
-    container: ({ containerDuration }) => containerDuration,
-    video: getTrackDuration(TrackType.video),
-  } as const satisfies Record<DurationSource, DurationExtractor>
+  const { format } = await getAudioMetadata(input)
 
   const duration =
     getDurationBySource[durationSource](format) ?? format.duration
-  if (duration === undefined) throw new Error('No duration found!')
+
+  if (duration === undefined) {
+    throw new Error('No duration found!')
+  }
+
   return duration
 }
 
 export default getAudioDurationInSeconds
-export { getAudioDurationInSeconds }
