@@ -16,7 +16,7 @@ changelog:
     - fix
     - merge
   includeInvalidCommits: false
-  commitIgnoreRegexPattern: '^WIP '
+  commitIgnoreRegexPattern: "^WIP "
   headlines:
     feat: Features
     fix: Bug Fixes
@@ -28,5 +28,5 @@ changelog:
   commitRangeUrl: https://github.com/caffco/get-audio-duration/compare/%from%...%to%?diff=split
 
   ## GitHub Issues
-  issueRegexPattern: '#[0-9]+'
+  issueRegexPattern: "#[0-9]+"
   issueUrl: https://github.com/caffco/get-audio-duration/issues/%issue%

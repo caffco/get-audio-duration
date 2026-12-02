@@ -12,10 +12,10 @@
 
 - publish ESM\-first package with CommonJS compatibility \(\#632\) ([8930fda](https://github.com/caffco/get-audio-duration/commit/8930fdacc159e0b2be481c76dd3ae93c4d1fdf3b))
 
-
 ### BREAKING CHANGES
+
 -  publish ESM\-first package with CommonJS compatibility \(\#632\) ([8930fda](https://github.com/caffco/get-audio-duration/commit/8930fdacc159e0b2be481c76dd3ae93c4d1fdf3b))
-<br>
+   <br>
 
 ## **6.0.0**&emsp;<sub><sup>2026-11-20 ([8bb494c...8930fda](https://github.com/caffco/get-audio-duration/compare/8bb494c0e7e2674f1d62672c87030a4f7cfed6e2...8930fdacc159e0b2be481c76dd3ae93c4d1fdf3b?diff=split))</sup></sub>
 
@@ -23,10 +23,10 @@
 
 - publish ESM\-first package with CommonJS compatibility \(\#632\) ([8930fda](https://github.com/caffco/get-audio-duration/commit/8930fdacc159e0b2be481c76dd3ae93c4d1fdf3b))
 
-
 ### BREAKING CHANGES
+
 -  publish ESM\-first package with CommonJS compatibility \(\#632\) ([8930fda](https://github.com/caffco/get-audio-duration/commit/8930fdacc159e0b2be481c76dd3ae93c4d1fdf3b))
-<br>
+   <br>
 
 ## **6.0.0**&emsp;<sub><sup>2026-11-20 ([8bb494c...8930fda](https://github.com/caffco/get-audio-duration/compare/8bb494c0e7e2674f1d62672c87030a4f7cfed6e2...8930fdacc159e0b2be481c76dd3ae93c4d1fdf3b?diff=split))</sup></sub>
 
@@ -34,10 +34,10 @@
 
 - publish ESM\-first package with CommonJS compatibility \(\#632\) ([8930fda](https://github.com/caffco/get-audio-duration/commit/8930fdacc159e0b2be481c76dd3ae93c4d1fdf3b))
 
-
 ### BREAKING CHANGES
+
 -  publish ESM\-first package with CommonJS compatibility \(\#632\) ([8930fda](https://github.com/caffco/get-audio-duration/commit/8930fdacc159e0b2be481c76dd3ae93c4d1fdf3b))
-<br>
+   <br>
 
 ## **5.1.0**&emsp;<sub><sup>2026-11-20 ([dd72fb9...1c010f4](https://github.com/caffco/get-audio-duration/compare/dd72fb9b57c96312c0e14588be1052a9eb53bb8d...1c010f4e922e88cd3583ef2b1272fac13fbe406e?diff=split))</sup></sub>
 
@@ -57,11 +57,11 @@
 
 - replace @ffprobe\-installer/ffprobe with music\-metadata \(\#625\) ([b41d7f0](https://github.com/caffco/get-audio-duration/commit/b41d7f01f3971773e91eaa7b9341348ee21b8a9b))
 
-
 ### BREAKING CHANGES
+
 -  drop support for Node 14 and 16 from tests and add Node 21 ([bc53758](https://github.com/caffco/get-audio-duration/commit/bc53758157ec12a4eb902065379202b4eb8807ee))
 -  the first argument accepts a path, a Blob or a File\. The second argument \(ffprobe path\) is removed\. Requires Node\.js \>= 22\. ([dadfcb3](https://github.com/caffco/get-audio-duration/commit/dadfcb33e85c7ab0fe8c7cdddfc2b70a9a487397))
-<br>
+   <br>
 
 ## **4.0.1**&emsp;<sub><sup>2023-06-29 ([3489164...4c7ace1](https://github.com/caffco/get-audio-duration/compare/348916404ee7aa323448685d4c01d4b1d278ae31...4c7ace1e4f0f9ec83adf5cd84f9adea7d399cc17?diff=split))</sup></sub>
 
