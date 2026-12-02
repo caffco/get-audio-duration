@@ -1,4 +1,18 @@
-import type { IAudioMetadata } from 'music-metadata'
+import type { IAudioMetadata, IFormat, TrackType } from 'music-metadata'
+
+export type DurationSource = 'audio' | 'container' | 'video'
+
+export interface GetAudioDurationOptions {
+  /** Preferred duration source. Defaults to the first audio track. */
+  durationSource?: DurationSource
+}
+
+type DurationExtractor = (format: IFormat) => number | undefined
+
+const getTrackDuration =
+  (trackType: TrackType): DurationExtractor =>
+  ({ trackInfo }) =>
+    trackInfo.find(({ type }) => type === trackType)?.duration
 
 // Intrinsic getters accept cross-realm values without trusting toStringTag.
 const blobSize = Object.getOwnPropertyDescriptor(Blob.prototype, 'size')?.get
@@ -24,9 +38,14 @@ const isUint8Array = (input: unknown): input is Uint8Array =>
  *
  * @param input Path to the file (Node.js only), or a `Blob`, `File` or
  * `Uint8Array` (Node.js and browsers).
+ * @param options Duration selection options.
+ * @param options.durationSource Select the first audio track (`audio`, default),
+ * the complete presentation (`container`), or the first video track (`video`).
+ * Falls back to the format duration when the selected duration is unavailable.
  */
 const getAudioDurationInSeconds = async (
   input: string | Blob | Uint8Array,
+  { durationSource = 'audio' }: GetAudioDurationOptions = {},
 ): Promise<number> => {
   let metadata: IAudioMetadata
   if (typeof input === 'string') {
@@ -44,17 +63,16 @@ const getAudioDurationInSeconds = async (
 
   const { TrackType } = await import('music-metadata')
 
-  // Match ffprobe's -select_streams a:0: prefer the first audio track's
-  // duration, fall back to format.duration (e.g. video-only input).
-  const audioTrack = metadata.format.trackInfo.find(
-    (track): track is { duration?: number } => track.type === TrackType.audio,
-  )
-  const duration = audioTrack?.duration ?? metadata.format.duration
+  const { format } = metadata
+  const getDurationBySource = {
+    audio: getTrackDuration(TrackType.audio),
+    container: ({ containerDuration }) => containerDuration,
+    video: getTrackDuration(TrackType.video),
+  } as const satisfies Record<DurationSource, DurationExtractor>
 
-  if (duration === undefined) {
-    throw new Error('No duration found!')
-  }
-
+  const duration =
+    getDurationBySource[durationSource](format) ?? format.duration
+  if (duration === undefined) throw new Error('No duration found!')
   return duration
 }
 

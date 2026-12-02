@@ -96,3 +96,31 @@ describe.each`
     await expect(fn(input)).rejects.toThrowError()
   })
 })
+
+describe.each([
+  { extension: 'webm', audio: 2.008, container: 2.008 },
+  { extension: 'mkv', audio: 2.008, container: 2.008 },
+  { extension: 'mp4', audio: 2 + 1024 / 48000, container: 2 },
+])('duration profiles for $extension', ({ extension, audio, container }) => {
+  const path = resolvePath(
+    import.meta.dirname,
+    'fixtures',
+    `duration-profiles.${extension}`,
+  )
+
+  it.each([
+    { durationSource: 'audio', expected: audio },
+    { durationSource: 'container', expected: container },
+    { durationSource: 'video', expected: 1 },
+  ] as const)(
+    'returns the $durationSource duration',
+    async ({ durationSource, expected }) => {
+      const bytes = await readFile(path)
+      for (const input of [path, bytes, new Blob([Uint8Array.from(bytes)])]) {
+        await expect(
+          getDuration(input, { durationSource }),
+        ).resolves.toBeCloseTo(expected, 3)
+      }
+    },
+  )
+})

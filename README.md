@@ -26,6 +26,24 @@ $ npm install --save get-audio-duration
 
 # Usage
 
+The optional second argument selects the duration in seconds.
+By default, `durationSource: 'audio'` uses the first audio track.
+Use `{ durationSource: 'container' }` for the complete presentation or `{ durationSource: 'video' }` for the first video track.
+Every source falls back to the format duration when its preferred duration is unavailable.
+
+TypeScript callers can import `GetAudioDurationOptions` and `DurationSource`
+from either module format:
+
+```ts
+import {
+  getAudioDurationInSeconds,
+  type GetAudioDurationOptions,
+} from 'get-audio-duration'
+
+const options: GetAudioDurationOptions = { durationSource: 'container' }
+const duration = await getAudioDurationInSeconds('audio.flac', options)
+```
+
 ## ESM
 
 ```js
