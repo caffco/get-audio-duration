@@ -1,0 +1,118 @@
+name: Stage to npm
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version increment
+        required: true
+        default: patch
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+          - most-recent-tag
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  # Runs the development dependencies without write access or an OIDC token:
+  # the stage job, which has both, only starts after this job has passed.
+  test:
+    if: github.repository == 'caffco/get-audio-duration' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      commit: ${{ steps.tested.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6.1.1
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24.x
+          cache: pnpm
+
+      - name: Check out the most recent release tag
+        if: inputs.version == 'most-recent-tag'
+        run: git checkout --detach "v$(node -p 'require("./package.json").version')"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint:source
+
+      - name: Tests
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      - name: Package entry points and TypeScript declarations
+        run: pnpm test:package:dist
+
+      - name: Check that committed files are unchanged
+        run: |
+          git status --short --untracked-files=no
+          git diff --quiet HEAD --
+
+      - name: Record the tested commit
+        id: tested
+        run: |
+          commit=$(git rev-parse HEAD)
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  stage:
+    needs: test
+    if: github.repository == 'caffco/get-audio-duration' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the release commit and tag
+      id-token: write # trusted publishing
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24.x
+          # No registry-url or NODE_AUTH_TOKEN: npm authenticates through OIDC.
+
+      - name: Check branch, bump version and create local release commit and tag
+        uses: Borewit/npm-trusted-publish/prepare@v0.2.0
+        with:
+          increment: ${{ inputs.version }}
+          # Fails unless the release is based on the tested commit, also when the test job reported none.
+          tested-commit: ${{ needs.test.outputs.commit || 'missing' }}
+
+      # No dependencies are installed here: the package is the dist/ built and tested above.
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: dist
+          path: dist/
+
+      - name: Stage to npm with OIDC, then push release commit and tag
+        uses: Borewit/npm-trusted-publish@v0.2.0
+        with:
+          mode: stage
+          npm-user: lluis
