@@ -99,4 +99,4 @@ Unsupported input types reject with a `TypeError`.
 [license-image]: http://img.shields.io/npm/l/get-audio-duration.svg
 [license-url]: LICENSE
 [downloads-image]: http://img.shields.io/npm/dm/get-audio-duration.svg
-[downloads-url]: https://npmjs.org/package/get-audio-duration
+[downloads-url]: https://www.npmcharts.com/compare/get-audio-duration,get-video-duration?start=365&interval=7
