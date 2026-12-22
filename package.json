@@ -4,7 +4,14 @@
   "version": "6.1.1",
   "author": "Lluís Ulzurrun de Asanza Sàez <me@llu.is> (http://llu.is)",
   "license": "MIT",
-  "repository": "caffco/get-audio-duration",
+  "homepage": "https://github.com/caffco/get-audio-duration#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/caffco/get-audio-duration.git"
+  },
+  "bugs": {
+    "url": "https://github.com/caffco/get-audio-duration/issues"
+  },
   "type": "module",
   "main": "dist/index.cjs",
   "module": "dist/index.js",
